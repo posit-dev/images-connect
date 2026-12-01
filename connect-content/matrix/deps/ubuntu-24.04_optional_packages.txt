@@ -32,6 +32,7 @@ libgit2-dev
 openssh-client
 subversion
 wget
+libgdal-dev
 libgeos-dev
 libproj-dev
 libudunits2-dev
