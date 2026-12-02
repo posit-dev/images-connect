@@ -65,10 +65,9 @@ After changing templates, re-render: `bakery update files`
 ```
 connect/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu2204.jinja2
-│   ├── Containerfile.ubuntu2404.jinja2
+│   ├── Containerfile.ubuntu{2404,2604}.jinja2
 │   ├── conf/rstudio-connect.gcfg.jinja2
-│   ├── deps/ubuntu-{22.04,24.04}_packages.txt.jinja2
+│   ├── deps/ubuntu-{24.04,26.04}_packages.txt.jinja2
 │   ├── scripts/{install_connect,startup}.sh.jinja2
 │   └── test/goss.yaml.jinja2
 ├── 2026.02/                           # Rendered (do not edit)
@@ -77,14 +76,14 @@ connect/
 
 connect-content/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2204,2404}.jinja2
-│   ├── deps/ubuntu-{22.04,24.04}_packages.txt.jinja2
+│   ├── Containerfile.ubuntu{2404,2604}.jinja2
+│   ├── deps/ubuntu-{24.04,26.04}_packages.txt.jinja2
 │   └── test/goss.yaml.jinja2
 └── matrix/                            # Rendered (do not edit)
 
 connect-content-init/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2204,2404}.jinja2
+│   ├── Containerfile.ubuntu2404.jinja2
 │   └── scripts/entrypoint.sh          # Note: not a template
 ├── 2026.02/                           # Rendered (do not edit)
 └── ...
