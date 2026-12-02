@@ -82,7 +82,7 @@ The legacy `pro` variant name remains an alias for `std`.
 
 ## Architectures
 
-Posit publishes content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically.
+Posit publishes Ubuntu 24.04 content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically. Previously published Ubuntu 22.04 content images are `linux/amd64` only.
 
 ## Installed software
 
