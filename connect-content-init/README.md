@@ -71,7 +71,6 @@ Ubuntu 24.04 is the default OS.
 Tag formats where `YYYY.MM.P` is any supported Connect version:
 - `YYYY.MM.P` - Default OS
 - `YYYY.MM.P-ubuntu-24.04` - Explicit OS
-- `YYYY.MM.P-ubuntu-22.04` - Older OS
 - `latest` - Latest version, default OS
 
 ## Architectures
@@ -110,7 +109,7 @@ Posit published the legacy image as `rstudio/rstudio-connect-content-init` on Do
 
 ### Base OS options
 
-The legacy image shipped Ubuntu 22.04 only. This image adds Ubuntu 24.04 as the default OS while still publishing Ubuntu 22.04 tags. See [Image tags](#image-tags).
+The legacy image shipped Ubuntu 22.04 only. This image uses Ubuntu 24.04. Releases through 2025.11 also published Ubuntu 22.04 tags. See [Image tags](#image-tags).
 
 ### What did not change
 
