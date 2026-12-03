@@ -77,12 +77,13 @@ The tag format is: `R{r_version}-python{python_version}-{os}[-std|-min]`
 Examples:
 - `R4.5.2-python3.14.3-ubuntu-24.04` — R 4.5.2, Python 3.14.3, Ubuntu 24.04, Minimal variant
 - `R4.4.3-python3.12.12-ubuntu-24.04-std` — R 4.4.3, Python 3.12.12, Ubuntu 24.04, Standard variant
+- `R4.3.3-python3.11.14-ubuntu-22.04-min` — R 4.3.3, Python 3.11.14, Ubuntu 22.04, Minimal variant
 
 The legacy `pro` variant name remains an alias for `std`.
 
 ## Architectures
 
-Posit publishes Ubuntu 24.04 content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically. Previously published Ubuntu 22.04 content images are `linux/amd64` only.
+Posit publishes Ubuntu 24.04 content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically. Posit publishes Ubuntu 22.04 content images for `linux/amd64` only.
 
 ## Installed software
 
