@@ -139,7 +139,7 @@ Legacy tags followed `r{r_version}-py{python_version}-{codename}`, for example `
 
 ### Security
 
-Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements should rebuild these images to meet their security standards.
+Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements must rebuild these images to meet their security standards.
 
 Posit rebuilds published images weekly for Posit product editions under active support to pull in operating system patches.
 

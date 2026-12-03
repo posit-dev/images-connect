@@ -123,6 +123,6 @@ The legacy image shipped Ubuntu 22.04 only. This image uses Ubuntu 24.04. Releas
 
 ### Security
 
-Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements should rebuild these images to meet their security standards.
+Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements must rebuild these images to meet their security standards.
 
 Posit rebuilds published images weekly for Posit product editions under active support, pulling in operating system patches.
