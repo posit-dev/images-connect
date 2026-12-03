@@ -88,6 +88,8 @@ dependencies, backporting to older versions, known footguns, and CI failure diag
 
 ## Customizing images
 
+All extending examples live in [images-examples](https://github.com/posit-dev/images-examples/tree/main/extending). Connect-specific examples are in [extending/connect](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
 Each image serves a different role. The right image to customize depends on what you want to change.
 
 | I want to… | Customize | Example |
@@ -99,8 +101,6 @@ Each image serves a different role. The right image to customize depends on what
 | Configure a Python package index | any | [Admin docs](https://docs.posit.co/connect/admin/python/package-management/#python-package-repositories) |
 | Upgrade the Connect server version | `connect` + `connect-content-init` (keep in sync) | — |
 | Add custom runtime components for off-host execution | `connect-content-init` | [Custom container images](https://docs.posit.co/helm/examples/connect/container-images/custom-images.html) |
-
-For detailed guidance and full example code, see the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
 
 ## Related repositories
 
