@@ -1,0 +1,83 @@
+{#-
+Below are imports for Bakery's macros. If any are unneeded, they can be removed.
+Bakery handles bootstrapping the files into template rendering.
+-#}
+{%- import "apt.j2" as apt -%}
+{%- import "python.j2" as python -%}
+{%- import "quarto.j2" as quarto -%}
+{%- import "r.j2" as r -%}
+
+# Build Python using uv in a separate stage
+{{ python.build_stage(python.build_arg(), prerun=python.declare_build_arg()) }}
+
+FROM docker.io/library/ubuntu:22.04
+LABEL maintainer="Posit Docker <docker@posit.co>"
+LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:22.04"
+
+### ARG declarations ###
+ARG DEBIAN_FRONTEND=noninteractive
+ARG BUILDARCH
+ARG TARGETARCH=${BUILDARCH}
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+### Locale configuration ###
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends locales && \
+    localedef -i en_US -f UTF-8 en_US.UTF-8 && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+ENV TZ=UTC
+
+### Install Apt Packages ###
+{{ apt.run_setup(open_repo=True, pro_repo=True) }}
+
+{% if Image.Variant != "Minimal" -%}
+COPY {{ Path.Version }}/deps/ubuntu-22.04_packages.txt /tmp/ubuntu-22.04_packages.txt
+COPY {{ Path.Version }}/deps/ubuntu-22.04_optional_packages.txt /tmp/ubuntu-22.04_optional_packages.txt
+{{ apt.run_install(files = ['/tmp/ubuntu-22.04_packages.txt', '/tmp/ubuntu-22.04_optional_packages.txt']) }}
+{% else -%}
+COPY {{ Path.Version }}/deps/ubuntu-22.04_packages.txt /tmp/ubuntu-22.04_packages.txt
+{{ apt.run_install(files = '/tmp/ubuntu-22.04_packages.txt') }}
+{%- endif %}
+
+RUN install -d -o nobody -g nogroup /opt/rstudio-connect
+
+{% if Image.Variant == "Standard" -%}
+### Install Pro Drivers ###
+{{ apt.run_install(packages="rstudio-drivers") }}
+RUN cp /opt/rstudio-drivers/odbcinst.ini.sample /etc/odbcinst.ini
+
+{% endif -%}
+
+### Install R ###
+{{ r.declare_build_arg() }}
+RUN {{ r.install(r.build_arg()) | indent(4) }}
+
+{% if Image.Variant == "Standard" -%}
+### Install odbc R package ###
+RUN {{ r.get_version_directory(r.build_arg()) }}/bin/R -e 'install.packages("odbc", repos="https://p3m.dev/cran/__linux__/jammy/latest")'
+
+{% endif -%}
+### Install Python from build stage ###
+{{ python.copy_from_build_stage() }}
+
+### Upgrade setuptools ###
+{{ python.declare_build_arg() }}
+RUN {{ python.get_version_directory(python.build_arg()) }}/bin/python -m pip install --no-cache-dir --break-system-packages --upgrade setuptools
+
+### Install Quarto ###
+{{ quarto.declare_build_arg() }}
+RUN {{ quarto.install(quarto.build_arg()) | indent(4) }}
+
+### Install TinyTeX ###
+# Caches won't invalidate correctly on new releases for TinyTeX installs.
+# This ADD instruction is a workaround to bust the cache on new releases.
+#
+# HOME="/opt" workaround: https://github.com/quarto-dev/quarto-cli/issues/11800
+ADD https://github.com/rstudio/tinytex-releases/releases/latest /tmp/tinytex-release.json
+RUN {{ quarto.github_token_secret_mount() }} \
+    {{ quarto.install_tinytex_command(quarto.get_directory() ~ "/bin/quarto", update_path=True, home_path="/opt") | indent(4) }} && \
+    rm -f /tmp/tinytex-release.json
