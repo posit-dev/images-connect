@@ -19,6 +19,9 @@ This container image is an init container for Connect that pulls runtime compone
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-connect/README.html">Posit Connect Helm chart</a>, which uses this image by default.
 
+> [!TIP]
+> Customizing this image? See the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
 ## Quick reference
 
 | | |
@@ -96,8 +99,6 @@ The container starts as `root` so the entrypoint can write files into the shared
 ### Extending with custom content
 
 You can extend this image to include additional content beyond the default set. For example, you can add custom R packages, Python packages, or system dependencies that your published content requires. See [Custom Container Images for Connect](https://docs.posit.co/helm/examples/connect/container-images/custom-images.html).
-
-For a full guide to which Connect image to customize for different goals, see the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
 
 ## Migrating from legacy image
 

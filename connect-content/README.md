@@ -19,6 +19,9 @@ These container images provide the runtime environments for executing content de
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-connect/README.html">Posit Connect Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
 ## Quick reference
 
 |                           |                                                                                                                                                                                                                                                                                                       |
@@ -61,8 +64,6 @@ Two variants are available:
 The legacy `pro` variant tag remains an alias for the Standard variant. The unqualified tag remains Minimal.
 
 Each tagged image bundles a fixed set of dependencies. Both variants ship one R version, one Python version, and one Quarto version, for a collection of minor versions at their latest patch version available at build time. The Containerfiles in this repository under `connect-content/matrix/` document the exact versions in any tag.
-
-See [content extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect/content) for how to build on these images, including pre-installing R packages, Python packages, and system dependencies.
 
 ## Image tags
 
@@ -111,8 +112,6 @@ FROM ghcr.io/posit-dev/connect-content:R4.5.2-python3.14.3-ubuntu-24.04-std
 
 RUN /opt/R/4.5.2/bin/R -e 'install.packages("tidyverse", repos = "https://p3m.dev/cran/__linux__/noble/latest")'
 ```
-
-See [content extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect/content) for additional patterns.
 
 ## Migrating from legacy image
 

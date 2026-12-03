@@ -19,6 +19,9 @@ This container image provides [Connect](https://docs.posit.co/connect/), a publi
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-connect/README.html">Posit Connect Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
 ## Quick reference
 
 |                           | |
@@ -114,8 +117,6 @@ Two variants are available:
 | Minimal (`min`)  | Small image you can extend with desired dependencies. Does not run as is. Connect requires R, Python, and Quarto to serve published content. |
 
 Each tagged image bundles a fixed set of dependencies. Both variants ship the latest patch of the `YYYY.MM` Connect release available at image build time. The Standard variant additionally ships one R version, one Python version, and one Quarto version, locked to the latest available at release. The Containerfiles in this repository under `connect/<version>/` document the exact versions in any tag.
-
-See [server extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect/server) for how to build on the Minimal image.
 
 ## Image tags
 
