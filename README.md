@@ -34,6 +34,12 @@ Container images for [Posit Connect](https://docs.posit.co/connect/).
 
 Posit publishes additional container images to [Docker Hub](https://hub.docker.com/u/posit) and [GitHub Container Registry](https://github.com/orgs/posit-dev/packages).
 
+## Rebuilds and default OS
+
+Posit rebuilds the three most recent monthly releases, at their latest patch version, every week. This picks up current system security patches. Releases outside that window are not rebuilt weekly.
+
+Ubuntu 24.04 is the default OS. A new Ubuntu LTS becomes the default one year after its release, so Ubuntu 26.04 will become the default in April or May 2027. Posit adds a new OS version as soon as the product supports it.
+
 ## Running the images
 
 For local Docker, you only need the `connect` image. The `connect-content` and `connect-content-init` images are for [Off-Host Execution (OHE) deployments](https://docs.posit.co/connect/admin/appendix/off-host/arch-overview/#off-host-execution) on Kubernetes, where published content runs in separate pods from the Connect server.
