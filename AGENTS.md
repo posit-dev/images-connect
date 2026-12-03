@@ -65,7 +65,7 @@ After changing templates, re-render: `bakery update files`
 ```
 connect/
 ├── template/                          # EDIT THESE
-│   ├── Containerfile.ubuntu{2204,2404,2604}.jinja2  # 2204: dev builds only, removal planned Jan 2027
+│   ├── Containerfile.ubuntu{2204,2404,2604}.jinja2  # 2204: removal planned Jan 2027 (see note below)
 │   ├── conf/rstudio-connect.gcfg.jinja2
 │   ├── deps/ubuntu-{22.04,24.04,26.04}_packages.txt.jinja2
 │   ├── scripts/{install_connect,startup}.sh.jinja2
@@ -88,6 +88,8 @@ connect-content-init/
 ├── 2026.02/                           # Rendered (do not edit)
 └── ...
 ```
+
+Ubuntu 22.04 is planned for removal in January 2027. New `connect` releases inherit Ubuntu 22.04 from the latest release, so the phase-out must remove it from `bakery.yaml` (release and dev entries) and delete the 22.04 templates.
 
 ### Macros imported in templates
 
