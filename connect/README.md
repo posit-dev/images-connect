@@ -340,7 +340,7 @@ docker run --rm -it --entrypoint /bin/bash ghcr.io/posit-dev/connect -c 'cat /et
 
 In Kubernetes, set `command` (not only `args`) to replace the entrypoint.
 
-Images rebuilt with this backport for releases 2025.05.0 through 2026.11.1 instead run `tini` as PID 1 (`ENTRYPOINT ["tini", "--"]`) in front of the unchanged `CMD`. Arguments after the image name replace the `CMD`, as before, but the replacement runs as a child of `tini` (use `--entrypoint` to make it PID 1). `tini` only forwards signals and reaps zombies; it does not give these images Pebble's graceful Connect shutdown. A Kubernetes `command:` override replaces the `ENTRYPOINT` and skips `tini`; `args` alone keeps it.
+Images rebuilt with this backport for releases 2025.05.0 through 2026.11.1 instead run `tini` as PID 1 (`ENTRYPOINT ["tini", "-g", "--"]`) in front of the unchanged `CMD`. Arguments after the image name replace the `CMD`, as before, but the replacement runs as a child of `tini` (use `--entrypoint` to make it PID 1). `tini -g` sends `SIGTERM` to Connect and to `startup.sh`, which waits for Connect to exit before deactivating the license. A Kubernetes `command:` override replaces the `ENTRYPOINT` and skips `tini`; `args` alone keeps it.
 
 ### Hardware locking
 
