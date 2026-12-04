@@ -4,4 +4,5 @@ git
 libssl3t64
 media-types
 rrdtool
+tini
 tzdata

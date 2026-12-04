@@ -10,4 +10,5 @@ libpam-sss
 libglib2.0-0
 mime-support
 rrdtool
+tini
 tzdata

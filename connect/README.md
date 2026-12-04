@@ -340,6 +340,8 @@ docker run --rm -it --entrypoint /bin/bash ghcr.io/posit-dev/connect -c 'cat /et
 
 In Kubernetes, set `command` (not only `args`) to replace the entrypoint.
 
+Releases up to and including 2026.11.x instead run `tini` as PID 1 (`ENTRYPOINT ["tini", "--"]`) in front of the unchanged `CMD`. Arguments after the image name replace the `CMD`, as before. A Kubernetes `command:` override replaces the `ENTRYPOINT` and skips `tini`; `args` alone keeps it.
+
 ### Hardware locking
 
 Connect hardware-locks license state files to a specific machine. Changes to MAC addresses, hostnames, or container orchestration platforms, such as Kubernetes, can invalidate the license state, requiring reactivation.
