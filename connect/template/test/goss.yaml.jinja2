@@ -155,13 +155,14 @@ file:
 
 command:
   # A separate Pebble (own PEBBLE dir/socket) must shut down when its service
-  # command cannot be exec'd; the PID 1 Pebble is untouched.
+  # command cannot be exec'd; the PID 1 Pebble is untouched. Match the log line, not
+  # just a nonzero exit, so a rejected layer or a timeout cannot pass.
   "Ensure Pebble shuts down when the service command is missing":
     exec: |
       bash -c 'd=$(mktemp -d); mkdir $d/layers
       printf "services:\n  app:\n    override: replace\n    command: /bin/sh -c '"'"'exec /nonexistent/startup.sh'"'"'\n    startup: enabled\n    on-failure: shutdown\n" > $d/layers/001-test.yaml
-      PEBBLE=$d timeout 30 pebble run >/dev/null 2>&1; rc=$?; rm -rf $d; exit $rc'
-    exit-status: 1
+      PEBBLE=$d timeout 30 pebble run 2>&1 | grep -q "triggering failure shutdown"; rc=$?; rm -rf $d; exit $rc'
+    exit-status: 0
     timeout: 60000
 
   "Ensure Connect version is correct":
