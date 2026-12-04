@@ -151,9 +151,19 @@ file:
     exists: true
     filetype: file
     contains:
-      - "/usr/local/bin/startup.sh"
+      - "/bin/sh -c 'exec /usr/local/bin/startup.sh'"
 
 command:
+  # A separate Pebble (own PEBBLE dir/socket) must shut down when its service
+  # command cannot be exec'd; the PID 1 Pebble is untouched.
+  "Ensure Pebble shuts down when the service command is missing":
+    exec: |
+      bash -c 'd=$(mktemp -d); mkdir $d/layers
+      printf "services:\n  app:\n    override: replace\n    command: /bin/sh -c '"'"'exec /nonexistent/startup.sh'"'"'\n    startup: enabled\n    on-failure: shutdown\n" > $d/layers/001-test.yaml
+      PEBBLE=$d timeout 30 pebble run >/dev/null 2>&1; rc=$?; rm -rf $d; exit $rc'
+    exit-status: 1
+    timeout: 60000
+
   "Ensure Connect version is correct":
     exec: /opt/rstudio-connect/bin/connect --version
     exit-status: 0
