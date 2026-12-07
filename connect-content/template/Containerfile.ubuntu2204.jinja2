@@ -7,9 +7,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage
-{{ python.build_stage(python.build_arg(), prerun=python.declare_build_arg()) }}
-
 FROM docker.io/library/ubuntu:22.04
 LABEL maintainer="Posit Docker <docker@posit.co>"
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:22.04"
@@ -62,9 +59,10 @@ RUN {{ r.install(r.build_arg()) | indent(4) }}
 RUN {{ r.get_version_directory(r.build_arg()) }}/bin/R -e 'install.packages("odbc", repos="https://p3m.dev/cran/__linux__/jammy/latest")'
 
 {% endif -%}
-### Install Python from build stage ###
+### Install uv and Python ###
 {{ python.declare_build_arg() }}
-{{ python.copy_from_build_stage(python.build_arg(), link_to_path=True) }}
+{{ python.run_install_uv() }}
+{{ python.run_install_python(python.build_arg(), link_to_path=True) }}
 
 ### Upgrade setuptools ###
 RUN {{ python.get_version_directory(python.build_arg()) }}/bin/python -m pip install --no-cache-dir --break-system-packages --upgrade setuptools

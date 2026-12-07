@@ -41,6 +41,12 @@ file:
   quarto:
     exists: true
     path: {{ quarto.get_directory() }}/bin/quarto
+  /usr/local/bin/uv:
+    exists: true
+    mode: "0755"
+  /usr/local/bin/uvx:
+    exists: true
+    mode: "0755"
   # TinyTeX is installed under /opt/.TinyTeX; tlmgr path add symlinks binaries into /usr/local/bin.
   /opt/.TinyTeX:
     exists: true
