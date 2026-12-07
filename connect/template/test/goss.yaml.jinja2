@@ -103,6 +103,16 @@ file:
     filetype: symlink
   {%- endfor %}
 
+  # uv installs Python and remains in the image
+  /usr/local/bin/uv:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
+    filetype: file
+    mode: "0755"
+  /usr/local/bin/uvx:
+    exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
+    filetype: file
+    mode: "0755"
+
   # Check for Quarto installation
   {{ quarto.get_directory() }}/bin/quarto:
     exists: {% raw %}{{ if eq .Env.IMAGE_VARIANT "Standard" }}true{{ else }}false{{ end }}{% endraw %}
