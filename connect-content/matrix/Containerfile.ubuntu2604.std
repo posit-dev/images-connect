@@ -1,15 +1,3 @@
-# Build Python using uv in a separate stage
-FROM ghcr.io/astral-sh/uv:debian-slim AS python-builder
-
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-ENV UV_PYTHON_INSTALL_DIR=/opt/python
-ENV UV_PYTHON_PREFERENCE=only-managed
-
-ARG PYTHON_VERSION
-RUN uv python install $PYTHON_VERSION
-RUN mv /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION
-
-
 FROM docker.io/library/ubuntu:26.04
 LABEL maintainer="Posit Docker <docker@posit.co>"
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:26.04"
@@ -106,9 +94,14 @@ RUN ln -sfn /opt/R/$R_VERSION /opt/R/default && \
 ### Install odbc R package ###
 RUN /opt/R/$R_VERSION/bin/R -e 'install.packages("odbc", repos="https://p3m.dev/cran/__linux__/resolute/latest")'
 
-### Install Python from build stage ###
+### Install uv and Python ###
 ARG PYTHON_VERSION
-COPY --from=python-builder /opt/python /opt/python
+ADD https://astral.sh/uv/install.sh /tmp/uv-install.sh
+RUN UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-install.sh && \
+    rm -f /tmp/uv-install.sh
+RUN uv python install --no-bin --no-cache --install-dir /opt/python --python-downloads-json-url https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python-managed/download-metadata.json $PYTHON_VERSION && \
+    mv -T /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION && \
+    find /opt/python -maxdepth 1 -name 'cpython-*' -xtype l -delete
 
 RUN ln -sfn /opt/python/$PYTHON_VERSION /opt/python/default && \
     for bin in python python3 pip pip3; do \
