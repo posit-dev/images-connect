@@ -7,12 +7,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
 
-{%- if Image.Variant != "Minimal" -%}
-# Build Python using uv in a separate stage
-{{ python.build_stage(Dependencies.python) }}
-
-{% endif -%}
-
 FROM docker.io/library/ubuntu:22.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:22.04"
 
@@ -61,8 +55,9 @@ RUN cp /opt/rstudio-drivers/odbcinst.ini.sample /etc/odbcinst.ini
 {{ r.run_install(Dependencies.R, link_to_path=True) }}
 
 ### Install Python ###
-{{ python.copy_from_build_stage(Dependencies.python, link_to_path=True) }}
-{{ python.run_install_packages(Dependencies.python, packages=["pip", "setuptools", "virtualenv"]) }}
+{{ python.run_install_uv() }}
+{{ python.run_install_python(Dependencies.python, link_to_path=True) }}
+{{ python.run_uv_install_packages(Dependencies.python, packages=["pip", "setuptools", "virtualenv"]) }}
 
 {% set quarto_version = Dependencies.quarto[0] -%}
 ### Install Quarto ###
