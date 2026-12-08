@@ -353,18 +353,6 @@ images:
             version: 3.12.1
           - dependency: quarto
             version: 1.4.557
-      - name: 2025.05.0
-        subpath: '2025.05'
-        os:
-          - name: Ubuntu 22.04
-            primary: true
-        dependencies:
-          - dependency: R
-            version: 4.4.0
-          - dependency: python
-            version: 3.12.1
-          - dependency: quarto
-            version: 1.4.557
   - name: connect-content
     displayName: "Posit Connect Content"
     description: "Content execution images for Posit Connect with R, Python, Quarto,
@@ -548,11 +536,6 @@ images:
             primary: true
       - name: 2025.06.0
         subpath: '2025.06'
-        os:
-          - name: Ubuntu 22.04
-            primary: true
-      - name: 2025.05.0
-        subpath: '2025.05'
         os:
           - name: Ubuntu 22.04
             primary: true
