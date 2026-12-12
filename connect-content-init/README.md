@@ -19,6 +19,14 @@ This container image is an init container for Connect that pulls runtime compone
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-connect/README.html">Posit Connect Helm chart</a>, which uses this image by default.
 
+> [!TIP]
+> Customizing this image? See the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
+<!-- BEGIN image-lifecycle: generated from posit-dev/images-shared, do not edit -->
+> [!IMPORTANT]
+> Posit rebuilds the three most recent releases of this image every week with current OS security updates. Older releases get rebuilds only for critical vulnerabilities. Posit stops building a release 18 months after its release month, the same period that Posit supports each product release. To upgrade, change the version in your image tag or `FROM` line. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+<!-- END image-lifecycle -->
+
 ## Quick reference
 
 | | |
@@ -98,8 +106,6 @@ The container starts as `root` so the entrypoint can write files into the shared
 
 You can extend this image to include additional content beyond the default set. For example, you can add custom R packages, Python packages, or system dependencies that your published content requires. See [Custom Container Images for Connect](https://docs.posit.co/helm/examples/connect/container-images/custom-images.html).
 
-For a full guide to which Connect image to customize for different goals, see the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
-
 ## Migrating from legacy image
 
 This image replaces the legacy [`rstudio/rstudio-connect-content-init`](https://hub.docker.com/r/rstudio/rstudio-connect-content-init) image. The init container behavior is unchanged. The entrypoint copies runtime components into a shared volume at `/mnt/rstudio-connect-runtime` for the Connect content container to consume. The differences lie in how the image is published.
@@ -123,6 +129,6 @@ The legacy image shipped Ubuntu 22.04 only. This image adds Ubuntu 24.04 as the 
 
 ### Security
 
-Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements should rebuild these images to meet their security standards.
+Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements must rebuild these images to meet their security standards.
 
 Posit rebuilds published images weekly for Posit product editions under active support, pulling in operating system patches.
