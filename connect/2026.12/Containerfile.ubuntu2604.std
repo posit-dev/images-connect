@@ -1,0 +1,155 @@
+FROM docker.io/library/ubuntu:26.04
+LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:26.04"
+
+### Global ARG declarations ###
+ARG DEBIAN_FRONTEND=noninteractive
+ARG BUILDARCH
+ARG TARGETARCH=${BUILDARCH}
+
+### Release ARG declarations ###
+ARG BUILDARCH
+ARG TARGETARCH=${BUILDARCH}
+ARG RSTUDIO_INSTALL_NO_LICENSE_INITIALIZATION=1
+
+### ENV declarations ###
+ENV PCT_LICENSE=""
+ENV PCT_LICENSE_SERVER=""
+ENV PCT_LICENSE_FILE_PATH=""
+ENV PCT_STARTUP_DEBUG=0
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+### Pre-create rstudio-connect user (uid/gid 999) before any installs ###
+COPY --chmod=0755 connect/scripts/precreate_rstudio_user.sh /tmp/precreate_rstudio_user.sh
+RUN /tmp/precreate_rstudio_user.sh && \
+    rm -f /tmp/precreate_rstudio_user.sh
+
+RUN rm -f /usr/bin/pebble && rm -rf /var/lib/pebble
+
+### Run setup ###
+RUN echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' > /etc/apt/apt.conf.d/99-retries && \
+    apt-get update -yqq --fix-missing && \
+    apt-get upgrade -yqq && \
+    apt-get dist-upgrade -yqq && \
+    apt-get autoremove -yqq --purge && \
+    apt-get install -yqq --no-install-recommends \
+        curl \
+        ca-certificates \
+        gnupg \
+        tar && \
+    apt-get install -yqq --no-install-recommends locales && \
+    localedef -i en_US -f UTF-8 en_US.UTF-8 && \
+    sed -i '$a\' /etc/locale.gen && \
+    (grep -qxF 'en_US.UTF-8 UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen) && \
+    bash -c "$(curl -1fsSL 'https://dl.posit.co/public/pro/setup.deb.sh')" && \
+    bash -c "$(curl -1fsSL 'https://dl.posit.co/public/open/setup.deb.sh')" && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+
+### Pin GNU coreutils (temporary workaround) ###
+# Ubuntu 26.04 defaults to the Rust-based coreutils (uutils), which are not yet
+# fully GNU-compatible and cause a defect in the Connect runtime. Pin GNU
+# coreutils early so both the build and runtime use them. Revert once the
+# runtime is compatible with uutils upstream.
+# https://github.com/posit-dev/images-connect/issues/151
+# coreutils-from-uutils is Priority: required and already installed; apt will not
+# drop it on its own, so remove it explicitly in the same transaction (pkg-).
+RUN apt-get update -yqq && \
+    apt-get install -yqq --allow-remove-essential \
+        coreutils-from-gnu coreutils-from-uutils- && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+
+### Update apt packages ###
+COPY connect/2026.12/deps/ubuntu-26.04_packages.txt /tmp/ubuntu-26.04_packages.txt
+COPY connect/2026.12/deps/ubuntu-26.04_optional_packages.txt /tmp/ubuntu-26.04_optional_packages.txt
+RUN apt-get update -yqq && \
+    test -f /tmp/ubuntu-26.04_packages.txt && sed 's/#.*//' /tmp/ubuntu-26.04_packages.txt | xargs -r apt-get install -yqq --no-install-recommends && \
+    test -f /tmp/ubuntu-26.04_optional_packages.txt && sed 's/#.*//' /tmp/ubuntu-26.04_optional_packages.txt | xargs -r apt-get install -yqq --no-install-recommends && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+
+
+### Install Pro Drivers ###
+RUN apt-get update -yqq && \
+    apt-get install -yqq --no-install-recommends \
+        rstudio-drivers && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+RUN cp /opt/rstudio-drivers/odbcinst.ini.sample /etc/odbcinst.ini
+
+### Install R ###
+RUN apt-get update -yqq && \
+    apt-get install -yqq --no-install-recommends \
+        r-4.6.2 && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN ln -sfn /opt/R/4.6.2 /opt/R/default && \
+    for bin in R Rscript; do \
+        case "$(readlink /usr/local/bin/$bin || true)" in \
+            /opt/R/*) ;; \
+            *) if [ -e /usr/local/bin/$bin ]; then echo "Keeping existing /usr/local/bin/$bin" >&2; continue; fi ;; \
+        esac; \
+        ln -sf /opt/R/default/bin/$bin /usr/local/bin/$bin; \
+    done
+
+### Install Python ###
+ADD https://astral.sh/uv/install.sh /tmp/uv-install.sh
+RUN UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-install.sh && \
+    rm -f /tmp/uv-install.sh
+RUN uv python install --no-bin --no-cache --install-dir /opt/python --python-downloads-json-url https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python-managed/download-metadata.json 3.14.11 && \
+    mv -T /opt/python/cpython-3.14.11-linux-*/ /opt/python/3.14.11 && \
+    find /opt/python -maxdepth 1 -name 'cpython-*' -xtype l -delete
+
+RUN ln -sfn /opt/python/3.14.11 /opt/python/default && \
+    for bin in python python3 pip pip3; do \
+        case "$(readlink /usr/local/bin/$bin || true)" in \
+            /opt/python/*) ;; \
+            *) if [ -e /usr/local/bin/$bin ]; then echo "Keeping existing /usr/local/bin/$bin" >&2; continue; fi ;; \
+        esac; \
+        ln -sf /opt/python/default/bin/$bin /usr/local/bin/$bin; \
+    done
+RUN uv pip install --no-cache --compile-bytecode --upgrade --python /opt/python/3.14.11/bin/python --break-system-packages \
+        pip \
+        setuptools \
+        virtualenv
+
+### Install Quarto ###
+RUN apt-get update -yqq && \
+    apt-get install -yqq --no-install-recommends \
+        quarto=1.11.9 && \
+    apt-mark hold quarto && \
+    apt-get clean -yqq && \
+    rm -rf /var/lib/apt/lists/*
+
+### Install TinyTex ###
+# HOME="/opt" workaround: https://github.com/quarto-dev/quarto-cli/issues/11800
+ADD https://github.com/rstudio/tinytex-releases/releases/latest /tmp/tinytex-release.json
+RUN --mount=type=secret,id=github_token,required=false \
+    (if [ -s /run/secrets/github_token ]; then read -r GH_TOKEN < /run/secrets/github_token || true; export GH_TOKEN; fi; HOME="/opt" CI=true /opt/quarto/bin/quarto install tinytex --no-prompt --update-path) && "/opt"/.TinyTeX/bin/*/tlmgr conf texmf TEXMFVAR '~/.texlive/texmf-var' && \
+    rm -f /tmp/tinytex-release.json
+
+### Install Connect ###
+ARG CONNECT_VERSION="2026.12.0"
+COPY connect/2026.12/conf/rstudio-connect.gcfg /tmp/rstudio-connect.gcfg
+COPY --chmod=0775 connect/2026.12/scripts/install_connect.sh /tmp/install_connect.sh
+RUN IMAGE_VARIANT="Standard" \
+        /tmp/install_connect.sh && \
+    sed -i 's/<CRAN_URL>/https:\/\/p3m.dev\/cran\/__linux__\/resolute\/latest/g' /etc/rstudio-connect/rstudio-connect.gcfg && \
+    rm -f /tmp/install_connect.sh /tmp/rstudio-connect.gcfg
+
+### Copy scripts ###
+COPY --chmod=0775 connect/2026.12/scripts/startup.sh /usr/local/bin/startup.sh
+
+### Create data volume ###
+VOLUME ["/data"]
+
+### Finalize image ###
+EXPOSE 3939/tcp
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl --fail --silent --output /dev/null http://localhost:3939/__ping__
+CMD ["/usr/local/bin/startup.sh"]
