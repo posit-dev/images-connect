@@ -19,6 +19,14 @@ These container images provide the runtime environments for executing content de
 > [!TIP]
 > Deploying on Kubernetes? Try the <a href="https://docs.posit.co/helm/charts/rstudio-connect/README.html">Posit Connect Helm chart</a>!
 
+> [!TIP]
+> Customizing this image? See the [Connect extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect).
+
+<!-- BEGIN image-lifecycle: generated from posit-dev/images-shared, do not edit -->
+> [!IMPORTANT]
+> Posit rebuilds the three most recent releases of this image every week with current OS security updates. Older releases get rebuilds only for critical vulnerabilities. Posit stops building a release 18 months after its release month, the same period that Posit supports each product release. To upgrade, change the version in your image tag or `FROM` line. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+<!-- END image-lifecycle -->
+
 ## Quick reference
 
 |                           |                                                                                                                                                                                                                                                                                                       |
@@ -61,8 +69,6 @@ Two variants are available:
 The legacy `pro` variant tag remains an alias for the Standard variant. The unqualified tag remains Minimal.
 
 Each tagged image bundles a fixed set of dependencies. Both variants ship one R version, one Python version, and one Quarto version, for a collection of minor versions at their latest patch version available at build time. The Containerfiles in this repository under `connect-content/matrix/` document the exact versions in any tag.
-
-See [content extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect/content) for how to build on these images, including pre-installing R packages, Python packages, and system dependencies.
 
 ## Image tags
 
@@ -113,8 +119,6 @@ FROM ghcr.io/posit-dev/connect-content:R4.5.2-python3.14.3-ubuntu-24.04-std
 RUN /opt/R/4.5.2/bin/R -e 'install.packages("tidyverse", repos = "https://p3m.dev/cran/__linux__/noble/latest")'
 ```
 
-See [content extending examples](https://github.com/posit-dev/images-examples/tree/main/extending/connect/content) for additional patterns.
-
 ## Migrating from legacy image
 
 These images replace the legacy [`rstudio/content-base`](https://hub.docker.com/r/rstudio/content-base) and [`rstudio/content-pro`](https://hub.docker.com/r/rstudio/content-pro) images. The runtime tools are mostly unchanged. R and Python install at the same versioned paths under `/opt`, and Connect schedules content into these images the same way. Quarto moved from versioned to flat installation under `/opt/quarto/bin/quarto`, but remains symlinked to the `PATH` and is otherwise unchanged. The differences mostly lie in how Posit publishes and tags the image.
@@ -141,7 +145,7 @@ Legacy tags followed `r{r_version}-py{python_version}-{codename}`, for example `
 
 ### Security
 
-Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements should rebuild these images to meet their security standards.
+Review these images before using them in production. Organizations with specific Common Vulnerabilities and Exposures (CVE) or vulnerability requirements must rebuild these images to meet their security standards.
 
 Posit rebuilds published images weekly for Posit product editions under active support to pull in operating system patches.
 
