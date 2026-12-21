@@ -77,13 +77,25 @@ The tag format is: `R{r_version}-python{python_version}-{os}[-std|-min]`
 Examples:
 - `R4.5.2-python3.14.3-ubuntu-24.04` — R 4.5.2, Python 3.14.3, Ubuntu 24.04, Minimal variant
 - `R4.4.3-python3.12.12-ubuntu-24.04-std` — R 4.4.3, Python 3.12.12, Ubuntu 24.04, Standard variant
-- `R4.3.3-python3.11.14-ubuntu-22.04-min` — R 4.3.3, Python 3.11.14, Ubuntu 22.04, Minimal variant
+- `R4.3.3-python3.11.14-ubuntu-26.04-min` — R 4.3.3, Python 3.11.14, Ubuntu 26.04, Minimal variant
 
 The legacy `pro` variant name remains an alias for `std`.
 
+## Supported versions
+
+Posit builds a matrix of images rather than a hand-maintained list of versions:
+
+- **R and Python:** the latest three minor versions of each, at their latest patch release. Every R version is paired with every Python version, for up to nine combinations per variant and OS.
+- **Quarto:** the latest release only.
+- **Variants:** Standard (`std`) and Minimal (`min`).
+- **Operating systems:** Ubuntu 26.04 and Ubuntu 24.04 (the default).
+- **Platforms:** `linux/amd64` and `linux/arm64`.
+
+Posit rebuilds the matrix weekly. When a new R or Python minor version is released, it joins the matrix and the oldest minor version ages out, so tags for older versions stop receiving rebuilds. If you need an older version for longer, pin to a tag you control, or extend or mirror the image in your own registry.
+
 ## Architectures
 
-Posit publishes Ubuntu 24.04 content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically. Posit publishes Ubuntu 22.04 content images for `linux/amd64` only.
+Posit publishes Ubuntu 26.04 and Ubuntu 24.04 content images for both `linux/amd64` and `linux/arm64`. Pull the same tag from either platform. Docker selects the matching manifest automatically.
 
 ## Installed software
 
