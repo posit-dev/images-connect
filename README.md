@@ -46,6 +46,18 @@ Use the [Posit Connect Helm chart](https://docs.posit.co/helm/charts/rstudio-con
 
 Content image tags follow the pattern `R{r_version}-python{python_version}-{os}`. Append `-pro` for images with Posit Professional Drivers. See the chart's [`executionEnvironments`](https://docs.posit.co/helm/charts/rstudio-connect/README.html) value for how to register content images for off-host execution.
 
+## Content image matrix
+
+The `connect-content` images are built as a matrix of R and Python versions, defined under `matrix` for `connect-content` in [`bakery.yaml`](./bakery.yaml). There is no hand-maintained version list: Bakery resolves the set at build time.
+
+- **R and Python:** each uses `count: 3` with `latest: true`, meaning the three most recent minor versions (the newest patch release of each). Every R version is paired with every Python version, so the matrix is 3 × 3 per variant and OS.
+- **Quarto:** `latest: true` alone means a single version, the newest release.
+- **Variants:** `min` (primary) and `std`; `std` is also tagged `pro`.
+- **Operating systems:** Ubuntu 26.04 and Ubuntu 24.04 (primary), each for `linux/amd64` and `linux/arm64`.
+- **Tags:** `R{r_version}-python{python_version}-{os}`, with variant suffixes as described under [Deploying on Kubernetes](#deploying-on-kubernetes).
+
+Because the versions are resolved on each build, new R and Python minor releases roll into the matrix, and the oldest drop out, without editing `bakery.yaml`. The [`content.yml`](./.github/workflows/content.yml) workflow builds the matrix (matrix versions only) on pushes to `main`, on a weekly schedule, and on manual dispatch.
+
 ## Build
 
 You can build Open Container Initiative (OCI) container images from the definitions in this repository using one of the following container build tools:
